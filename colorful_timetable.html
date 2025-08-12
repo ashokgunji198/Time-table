@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Colorful Timetable</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .controls input, .controls select, .controls button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 25px;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .controls input, .controls select {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+        }
+
+        .controls input:focus, .controls select:focus {
+            border-color: #4ecdc4;
+            box-shadow: 0 0 0 3px rgba(78, 205, 196, 0.1);
+        }
+
+        .controls button {
+            background: linear-gradient(45deg, #ff6b6b, #ffa500);
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .controls button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.3);
+        }
+
+        .timetable {
+            overflow-x: auto;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: center;
+            border: 2px solid #f8f9fa;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .time-slot {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            font-weight: bold;
+            color: #333;
+            min-width: 120px;
+        }
+
+        .time-slot.lunch {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 100%);
+            font-weight: bold;
+            color: #333;
+            font-style: italic;
+        }
+
+        .subject-cell {
+            cursor: pointer;
+            position: relative;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+        }
+
+        .subject-cell:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            z-index: 10;
+        }
+
+        .subject-cell.empty {
+            background: linear-gradient(135deg, #f1f3f4 0%, #e8eaf6 100%);
+            color: #999;
+            font-style: italic;
+        }
+
+        .edit-mode {
+            background: #fff !important;
+            color: #333 !important;
+            border: 3px solid #4ecdc4 !important;
+        }
+
+        .edit-input {
+            border: none;
+            background: transparent;
+            text-align: center;
+            font-size: 14px;
+            font-weight: bold;
+            width: 100%;
+            outline: none;
+            color: #333;
+        }
+
+        .color-palette {
+            display: flex;
+            gap: 5px;
+            justify-content: center;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .color-option {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .color-option:hover, .color-option.selected {
+            border-color: #333;
+            transform: scale(1.2);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+                margin: 10px;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+            
+            .controls {
+                flex-direction: column;
+            }
+            
+            th, td {
+                padding: 10px 5px;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌈 My Colorful Timetable</h1>
+        
+        <div class="controls">
+            <input type="text" id="subjectInput" placeholder="Enter subject name">
+            <select id="colorSelect">
+                <option value="linear-gradient(135deg, #ff6b6b, #ffa500)">Red-Orange</option>
+                <option value="linear-gradient(135deg, #4ecdc4, #44a08d)">Teal</option>
+                <option value="linear-gradient(135deg, #667eea, #764ba2)">Blue-Purple</option>
+                <option value="linear-gradient(135deg, #f093fb, #f5576c)">Pink</option>
+                <option value="linear-gradient(135deg, #4facfe, #00f2fe)">Light Blue</option>
+                <option value="linear-gradient(135deg, #43e97b, #38f9d7)">Green</option>
+                <option value="linear-gradient(135deg, #fa709a, #fee140)">Pink-Yellow</option>
+                <option value="linear-gradient(135deg, #a8edea, #fed6e3)">Mint-Pink</option>
+                <option value="linear-gradient(135deg, #ffecd2, #fcb69f)">Peach</option>
+                <option value="linear-gradient(135deg, #ff8a80, #ea4c89)">Coral</option>
+            </select>
+            <button onclick="clearAll()">Clear All</button>
+            <button onclick="saveSchedule()">Save Schedule</button>
+            <button onclick="loadSchedule()">Load Schedule</button>
+        </div>
+
+        <div class="timetable">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>Monday</th>
+                        <th>Tuesday</th>
+                        <th>Wednesday</th>
+                        <th>Thursday</th>
+                        <th>Friday</th>
+                    </tr>
+                </thead>
+                <tbody id="timetableBody">
+                    <!-- Time slots will be generated by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+
+        <div class="color-palette">
+            <div class="color-option" style="background: linear-gradient(135deg, #ff6b6b, #ffa500)" onclick="selectColor('linear-gradient(135deg, #ff6b6b, #ffa500)')"></div>
+            <div class="color-option" style="background: linear-gradient(135deg, #4ecdc4, #44a08d)" onclick="selectColor('linear-gradient(135deg, #4ecdc4, #44a08d)')"></div>
+            <div class="color-option" style="background: linear-gradient(135deg, #667eea, #764ba2)" onclick="selectColor('linear-gradient(135deg, #667eea, #764ba2)')"></div>
+            <div class="color-option" style="background: linear-gradient(135deg, #f093fb, #f5576c)" onclick="selectColor('linear-gradient(135deg, #f093fb, #f5576c)')"></div>
+            <div class="color-option" style="background: linear-gradient(135deg, #4facfe, #00f2fe)" onclick="selectColor('linear-gradient(135deg, #4facfe, #00f2fe)')"></div>
+            <div class="color-option" style="background: linear-gradient(135deg, #43e97b, #38f9d7)" onclick="selectColor('linear-gradient(135deg, #43e97b, #38f9d7)')"></div>
+            <div class="color-option" style="background: linear-gradient(135deg, #fa709a, #fee140)" onclick="selectColor('linear-gradient(135deg, #fa709a, #fee140)')"></div>
+            <div class="color-option" style="background: linear-gradient(135deg, #a8edea, #fed6e3)" onclick="selectColor('linear-gradient(135deg, #a8edea, #fed6e3)')"></div>
+            <div class="color-option" style="background: linear-gradient(135deg, #ffecd2, #fcb69f)" onclick="selectColor('linear-gradient(135deg, #ffecd2, #fcb69f)')"></div>
+            <div class="color-option" style="background: linear-gradient(135deg, #ff8a80, #ea4c89)" onclick="selectColor('linear-gradient(135deg, #ff8a80, #ea4c89)')"></div>
+        </div>
+    </div>
+
+    <script>
+        const timeSlots = [
+            '8:00 AM', '9:00 AM', '10:00 AM', '11:00 AM', '12:00 PM',
+            '1:00 PM - LUNCH', '2:00 PM', '3:00 PM', '4:00 PM', '5:00 PM', '6:00 PM'
+        ];
+
+        const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+        let currentCell = null;
+        let scheduleData = {};
+
+        // Add sample data for demonstration
+        const sampleData = {
+            '0-1': { subject: 'Mathematics', color: 'linear-gradient(135deg, #ff6b6b, #ffa500)' },
+            '1-1': { subject: 'Physics', color: 'linear-gradient(135deg, #4ecdc4, #44a08d)' },
+            '2-1': { subject: 'Chemistry', color: 'linear-gradient(135deg, #667eea, #764ba2)' },
+            '0-2': { subject: 'English', color: 'linear-gradient(135deg, #f093fb, #f5576c)' },
+            '1-2': { subject: 'History', color: 'linear-gradient(135deg, #4facfe, #00f2fe)' },
+            '2-2': { subject: 'Biology', color: 'linear-gradient(135deg, #43e97b, #38f9d7)' },
+            '0-4': { subject: 'Computer Science', color: 'linear-gradient(135deg, #fa709a, #fee140)' },
+            '1-4': { subject: 'Economics', color: 'linear-gradient(135deg, #a8edea, #fed6e3)' }
+        };
+
+        function generateTimetable() {
+            const tbody = document.getElementById('timetableBody');
+            tbody.innerHTML = '';
+
+            console.log('Generating timetable with', timeSlots.length, 'time slots and', days.length, 'days');
+
+            timeSlots.forEach((time, timeIndex) => {
+                const row = document.createElement('tr');
+                
+                // Time cell
+                const timeCell = document.createElement('td');
+                timeCell.className = time.includes('LUNCH') ? 'time-slot lunch' : 'time-slot';
+                timeCell.textContent = time;
+                row.appendChild(timeCell);
+
+                // Day cells
+                days.forEach((day, dayIndex) => {
+                    const cell = document.createElement('td');
+                    const cellId = `${timeIndex}-${dayIndex}`;
+                    cell.id = cellId;
+                    
+                    // Make lunch break cells non-editable
+                    if (time.includes('LUNCH')) {
+                        cell.className = 'subject-cell';
+                        cell.textContent = '🍽️ LUNCH BREAK';
+                        cell.style.background = 'linear-gradient(135deg, #ffd89b 0%, #19547b 100%)';
+                        cell.style.cursor = 'default';
+                    } else {
+                        cell.className = 'subject-cell empty';
+                        cell.textContent = 'Free';
+                        cell.onclick = () => editCell(cellId);
+                    }
+                    row.appendChild(cell);
+                });
+
+                tbody.appendChild(row);
+            });
+
+            console.log('Timetable generated with', tbody.children.length, 'rows');
+        }
+
+        function editCell(cellId) {
+            const cell = document.getElementById(cellId);
+            const currentText = cell.textContent;
+            
+            // Create input element
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.className = 'edit-input';
+            input.value = currentText === 'Free' ? '' : currentText;
+            
+            // Replace cell content with input
+            cell.innerHTML = '';
+            cell.appendChild(input);
+            cell.classList.add('edit-mode');
+            input.focus();
+
+            // Handle input events
+            input.onblur = () => saveCell(cellId);
+            input.onkeypress = (e) => {
+                if (e.key === 'Enter') {
+                    saveCell(cellId);
+                }
+            };
+        }
+
+        function saveCell(cellId) {
+            const cell = document.getElementById(cellId);
+            const input = cell.querySelector('.edit-input');
+            const subjectName = input.value.trim() || 'Free';
+            const selectedColor = document.getElementById('colorSelect').value;
+
+            cell.classList.remove('edit-mode');
+            cell.textContent = subjectName;
+
+            if (subjectName === 'Free') {
+                cell.className = 'subject-cell empty';
+                delete scheduleData[cellId];
+            } else {
+                cell.className = 'subject-cell';
+                cell.style.background = selectedColor;
+                scheduleData[cellId] = {
+                    subject: subjectName,
+                    color: selectedColor
+                };
+            }
+        }
+
+        function selectColor(color) {
+            document.getElementById('colorSelect').value = color;
+            // Update visual selection
+            document.querySelectorAll('.color-option').forEach(opt => opt.classList.remove('selected'));
+            event.target.classList.add('selected');
+        }
+
+        function clearAll() {
+            if (confirm('Are you sure you want to clear all subjects?')) {
+                scheduleData = {};
+                document.querySelectorAll('.subject-cell').forEach(cell => {
+                    cell.className = 'subject-cell empty';
+                    cell.textContent = 'Free';
+                    cell.style.background = '';
+                });
+            }
+        }
+
+        function saveSchedule() {
+            const scheduleJson = JSON.stringify(scheduleData);
+            const blob = new Blob([scheduleJson], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'my_timetable.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            alert('Schedule saved! Check your downloads folder.');
+        }
+
+        function loadSchedule() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        try {
+                            const data = JSON.parse(e.target.result);
+                            scheduleData = data;
+                            
+                            // Apply loaded data to timetable
+                            Object.keys(scheduleData).forEach(cellId => {
+                                const cell = document.getElementById(cellId);
+                                if (cell) {
+                                    const { subject, color } = scheduleData[cellId];
+                                    cell.textContent = subject;
+                                    cell.style.background = color;
+                                    cell.className = 'subject-cell';
+                                }
+                            });
+                            
+                            alert('Schedule loaded successfully!');
+                        } catch (error) {
+                            alert('Error loading schedule file. Please check the file format.');
+                        }
+                    };
+                    reader.readAsText(file);
+                }
+            };
+            input.click();
+        }
+
+        // Initialize timetable
+        document.addEventListener('DOMContentLoaded', function() {
+            generateTimetable();
+            
+            // Apply sample data after a short delay to ensure DOM is ready
+            setTimeout(() => {
+                Object.keys(sampleData).forEach(cellId => {
+                    const cell = document.getElementById(cellId);
+                    if (cell && !cell.textContent.includes('LUNCH')) {
+                        const { subject, color } = sampleData[cellId];
+                        cell.textContent = subject;
+                        cell.style.background = color;
+                        cell.className = 'subject-cell';
+                        scheduleData[cellId] = sampleData[cellId];
+                    }
+                });
+            }, 100);
+        });
+
+        // Also call immediately in case DOMContentLoaded already fired
+        generateTimetable();
+    </script>
+</body>
+</html>
